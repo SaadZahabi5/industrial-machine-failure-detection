@@ -80,6 +80,15 @@ The following analyses have been completed:
 
 All three deterministic failure rules achieved 100% agreement with their corresponding individual failure flags.
 
+## Data Preprocessing
+
+- Selected six input features and one binary target.
+- Excluded identifiers and individual failure flags to prevent data leakage.
+- Implemented an 80/20 stratified train-test split.
+- Applied ordinal encoding to product types (L=0, M=1, H=2).
+- Preserved original measurements and class distributions.
+- Implemented a reusable preprocessing function for both approaches.
+
 ## Technologies Used
 
 - Python 3.12
@@ -96,7 +105,7 @@ All three deterministic failure rules achieved 100% agreement with their corresp
 - [x] Understanding physical failure mechanisms
 - [x] Exploratory data analysis
 - [x] Mathematical failure rule verification
-- [ ] Data preprocessing
+- [x] Data preprocessing
 - [ ] Rule-based failure detection
 - [ ] Machine learning implementation
 - [ ] Performance evaluation and comparison
@@ -114,6 +123,12 @@ Run the exploratory data analysis:
 
 ```bash
 python analysis.py
+```
+
+Run the data preprocessing:
+
+```bash
+python preprocessing.py
 ```
 
 ## Limitations
