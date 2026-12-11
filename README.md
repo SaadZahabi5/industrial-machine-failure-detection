@@ -89,6 +89,32 @@ All three deterministic failure rules achieved 100% agreement with their corresp
 - Preserved original measurements and class distributions.
 - Implemented a reusable preprocessing function for both approaches.
 
+## Rule-Based Failure Detection
+
+The deterministic classifier implements three mathematical failure rules:
+
+- Power Failure (PWF)
+- Heat Dissipation Failure (HDF)
+- Overstrain Failure (OSF)
+
+Individual failure predictions are combined using a logical OR operation to generate binary machine failure predictions.
+
+### Tool Wear Threshold Investigation
+
+An additional approximate Tool Wear Failure (TWF) rule was investigated using statistical analysis and threshold optimization.
+
+- Analyzed conditional failure probabilities using training observations.
+- Evaluated 281 candidate thresholds between 0 and 280 minutes.
+- Used the overall classifier F1-score as the optimization criterion.
+- Baseline training F1-score: 91.8164%.
+- Best training F1-score after optimization: 91.8164%.
+- F1-score improvement: 0.00 percentage points.
+
+No candidate threshold improved the baseline classifier.
+Therefore, the original three-rule classifier was retained.
+
+The approximate TWF implementation is preserved for experimental reproducibility.
+
 ## Technologies Used
 
 - Python 3.12
@@ -106,7 +132,7 @@ All three deterministic failure rules achieved 100% agreement with their corresp
 - [x] Exploratory data analysis
 - [x] Mathematical failure rule verification
 - [x] Data preprocessing
-- [ ] Rule-based failure detection
+- [x] Rule-based failure detection
 - [ ] Machine learning implementation
 - [ ] Performance evaluation and comparison
 - [ ] Final documentation
@@ -129,6 +155,12 @@ Run the data preprocessing:
 
 ```bash
 python preprocessing.py
+```
+
+Run the rule-based classifier and threshold optimization:
+
+```bash
+python rule_based.py
 ```
 
 ## Limitations
