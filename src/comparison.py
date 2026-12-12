@@ -11,10 +11,8 @@ from rule_based import predict_machine_failure
 
 def evaluate_model(y_true, y_pred):
 
-    cm = confusion_matrix(y_true, y_pred)
+    cm = confusion_matrix(y_true, y_pred, labels=[0, 1])
 
-    print("\nConfusion matrix:")
-    print(cm)
     tn, fp, fn, tp = cm.ravel()
 
     accuracy = accuracy_score(y_true, y_pred)

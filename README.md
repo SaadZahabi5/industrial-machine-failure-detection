@@ -125,6 +125,31 @@ The approximate TWF implementation is preserved for experimental reproducibility
 - Scikit-learn
 - Git and GitHub
 
+## Project Structure
+
+```text
+industrial-machine-failure-detection/
+├── data/
+│   └── ai4i2020.csv
+├── src/
+│   ├── analysis.py
+│   ├── preprocessing.py
+│   ├── rule_based.py
+│   ├── machine_learning.py
+│   └── comparison.py
+├── .gitignore
+├── README.md
+└── requirements.txt
+```
+
+| File | Description |
+|---|---|
+| `analysis.py` | Exploratory data analysis and mathematical rule verification |
+| `preprocessing.py` | Dataset loading, feature selection, encoding and stratified splitting |
+| `rule_based.py` | Mathematical failure detection and threshold optimization |
+| `machine_learning.py` | Random Forest classifier (planned) |
+| `comparison.py` | Reusable classification performance evaluation functions |
+
 ## Project Roadmap
 
 - [x] Problem definition
@@ -133,11 +158,17 @@ The approximate TWF implementation is preserved for experimental reproducibility
 - [x] Mathematical failure rule verification
 - [x] Data preprocessing
 - [x] Rule-based failure detection
+- [x] Reusable performance evaluation functions
+- [x] Project structure organization
 - [ ] Machine learning implementation
-- [ ] Performance evaluation and comparison
+- [ ] Comparative performance evaluation
+- [ ] Results visualization and export
+- [ ] Unit testing
 - [ ] Final documentation
 
 ## Installation and Usage
+
+Run the following commands from the repository root.
 
 Install the required dependencies:
 
@@ -148,19 +179,25 @@ pip install -r requirements.txt
 Run the exploratory data analysis:
 
 ```bash
-python analysis.py
+python src/analysis.py
 ```
 
 Run the data preprocessing:
 
 ```bash
-python preprocessing.py
+python src/preprocessing.py
 ```
 
 Run the rule-based classifier and threshold optimization:
 
 ```bash
-python rule_based.py
+python src/rule_based.py
+```
+
+Evaluate the rule-based classifier:
+
+```bash
+python src/comparison.py
 ```
 
 ## Limitations

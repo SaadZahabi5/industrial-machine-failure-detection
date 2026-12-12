@@ -2,12 +2,12 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 import numpy as np
-from preprocessing import load_and_prepare_data
+from preprocessing import load_and_prepare_data, DATA_PATH
 
 
 # 1. Load and inspect the dataset
 
-df = pd.read_csv("data/ai4i2020.csv")
+df = pd.read_csv(DATA_PATH)
 
 print("\nFirst five observations:")
 print(df.head())

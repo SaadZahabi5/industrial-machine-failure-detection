@@ -1,11 +1,15 @@
 import pandas as pd
 from sklearn.model_selection import train_test_split
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+DATA_PATH = PROJECT_ROOT / "data" / "ai4i2020.csv"
 
 
 def load_and_prepare_data():
 
     # Load dataset
-    df = pd.read_csv("data/ai4i2020.csv")
+    df = pd.read_csv(DATA_PATH)
 
     # Select input features
     input_features = [
