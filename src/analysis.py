@@ -3,6 +3,7 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 import numpy as np
 from preprocessing import load_and_prepare_data, DATA_PATH
+from visualization import save_figure
 
 
 # 1. Load and inspect the dataset
@@ -103,6 +104,8 @@ df[numerical_features].hist(
 
 plt.tight_layout()
 
+save_figure("feature_distributions.png")
+
 
 # 8. Correlation analysis
 
@@ -125,6 +128,8 @@ sns.heatmap(
 plt.title("Feature Correlation Matrix")
 plt.tight_layout()
 
+save_figure("correlation_matrix.png")
+
 
 # 9. Rotational speed vs. torque
 
@@ -142,6 +147,8 @@ sns.scatterplot(
 plt.title("Rotational Speed vs Torque")
 plt.tight_layout()
 
+save_figure("rotational_speed_vs_torque.png")
+
 
 # 10. Air temperature vs. process temperature
 
@@ -158,6 +165,8 @@ sns.scatterplot(
 
 plt.title("Air Temperature vs Process Temperature")
 plt.tight_layout()
+
+save_figure("air_vs_process_temperature.png")
 
 
 # 11. Mathematical failure rule verification
@@ -298,6 +307,8 @@ plt.xticks(rotation=45)
 plt.legend()
 plt.grid(True)
 plt.tight_layout()
+
+save_figure("tool_wear_probability.png")
 
 
 # Display all figures

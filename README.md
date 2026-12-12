@@ -70,6 +70,10 @@ The following analyses have been completed:
 - 27 inconsistencies were identified between individual failure flags and the overall machine failure label.
 - The original dataset labels were preserved to avoid introducing unsupported assumptions.
 
+### Feature Correlation Matrix
+
+![Feature Correlation Matrix](results/figures/correlation_matrix.png)
+
 ### Mathematical Rule Verification
 
 | Failure mechanism | Predicted | Actual | Mismatches |
@@ -115,6 +119,14 @@ Therefore, the original three-rule classifier was retained.
 
 The approximate TWF implementation is preserved for experimental reproducibility.
 
+#### Observed Failure Probabilities
+
+![Tool Wear Failure Probability](results/figures/tool_wear_probability.png)
+
+#### Threshold Optimization
+
+![Tool Wear Threshold Optimization](results/figures/threshold_optimization.png)
+
 ## Technologies Used
 
 - Python 3.12
@@ -136,7 +148,16 @@ industrial-machine-failure-detection/
 │   ├── preprocessing.py
 │   ├── rule_based.py
 │   ├── machine_learning.py
-│   └── comparison.py
+│   ├── comparison.py
+│   └── visualization.py
+├── results/
+│   └── figures/
+│       ├── air_vs_process_temperature.png
+│       ├── correlation_matrix.png
+│       ├── feature_distributions.png
+│       ├── rotational_speed_vs_torque.png
+│       ├── threshold_optimization.png
+│       └── tool_wear_probability.png
 ├── .gitignore
 ├── README.md
 └── requirements.txt
@@ -149,6 +170,7 @@ industrial-machine-failure-detection/
 | `rule_based.py` | Mathematical failure detection and threshold optimization |
 | `machine_learning.py` | Random Forest classifier (planned) |
 | `comparison.py` | Reusable classification performance evaluation functions |
+| `visualization.py` | Reusable figure-saving utilities and automated result exports |
 
 ## Project Roadmap
 
@@ -160,9 +182,11 @@ industrial-machine-failure-detection/
 - [x] Rule-based failure detection
 - [x] Reusable performance evaluation functions
 - [x] Project structure organization
+- [x] Automated figure generation and export
+- [x] Reusable visualization utilities
 - [ ] Machine learning implementation
 - [ ] Comparative performance evaluation
-- [ ] Results visualization and export
+- [ ] Comparative results visualization and metrics export
 - [ ] Unit testing
 - [ ] Final documentation
 

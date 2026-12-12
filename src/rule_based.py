@@ -2,6 +2,7 @@ import numpy as np
 from preprocessing import load_and_prepare_data
 from sklearn.metrics import f1_score
 import matplotlib.pyplot as plt
+from visualization import save_figure
 
 
 def detect_power_failure(X):
@@ -164,4 +165,5 @@ if __name__ == "__main__":
     plt.legend()
     plt.grid(True)
     plt.tight_layout()
+    save_figure("threshold_optimization.png")
     plt.show()
