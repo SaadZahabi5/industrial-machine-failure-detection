@@ -127,6 +127,29 @@ The approximate TWF implementation is preserved for experimental reproducibility
 
 ![Tool Wear Threshold Optimization](results/figures/threshold_optimization.png)
 
+## Machine Learning Baseline
+
+An initial unweighted Random Forest classifier was implemented
+using 100 decision trees and stratified 5-fold cross-validation.
+
+### Baseline Performance
+
+| Metric | Result |
+|---|---:|
+| Mean validation accuracy | 98.2125% |
+| Mean validation precision | 88.7293% |
+| Mean validation recall | 54.2559% |
+| Mean validation F1-score | 67.0554% |
+| Mean training F1-score | 100.0000% |
+| F1 standard deviation | 4.7938 percentage points |
+
+### Key Findings
+
+- High validation accuracy masks relatively low failure detection recall.
+- The training-validation F1-score gap of 32.9446 percentage points indicates substantial overfitting.
+- Class weighting and hyperparameter optimization will be investigated to improve generalization and failure detection.
+- Cross-validation was performed exclusively on the training dataset.
+
 ## Technologies Used
 
 - Python 3.12
@@ -168,9 +191,11 @@ industrial-machine-failure-detection/
 | `analysis.py` | Exploratory data analysis and mathematical rule verification |
 | `preprocessing.py` | Dataset loading, feature selection, encoding and stratified splitting |
 | `rule_based.py` | Mathematical failure detection and threshold optimization |
-| `machine_learning.py` | Random Forest classifier (planned) |
+| `machine_learning.py` | Random Forest classification and stratified cross-validation |
 | `comparison.py` | Reusable classification performance evaluation functions |
 | `visualization.py` | Reusable figure-saving utilities and automated result exports |
+
+## Project Roadmap
 
 ## Project Roadmap
 
@@ -184,7 +209,11 @@ industrial-machine-failure-detection/
 - [x] Project structure organization
 - [x] Automated figure generation and export
 - [x] Reusable visualization utilities
-- [ ] Machine learning implementation
+- [x] Unweighted Random Forest baseline
+- [x] Stratified cross-validation
+- [x] Baseline performance and overfitting analysis
+- [ ] Class weight investigation
+- [ ] Hyperparameter optimization
 - [ ] Comparative performance evaluation
 - [ ] Comparative results visualization and metrics export
 - [ ] Unit testing
@@ -222,6 +251,12 @@ Evaluate the rule-based classifier:
 
 ```bash
 python src/comparison.py
+```
+
+Run the Random Forest baseline and cross-validation:
+
+```bash
+python src/machine_learning.py
 ```
 
 ## Limitations
