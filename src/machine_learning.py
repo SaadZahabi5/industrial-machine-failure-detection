@@ -17,7 +17,7 @@ if __name__ == "__main__":
     min_samples_leaf=1,
     max_features="sqrt",
     bootstrap=True,
-    class_weight=None,
+    class_weight="balanced",
     random_state=42
     )
 
@@ -37,7 +37,7 @@ if __name__ == "__main__":
     n_jobs=-1
     )
 
-    print("\nUnweighted Random Forest:")
+    print("\nBalanced Random Forest:")
 
     for i, score in enumerate(results["test_f1"], start=1):
         print(f"Fold {i}: {score:.4%}")

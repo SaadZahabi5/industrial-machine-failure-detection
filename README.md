@@ -150,6 +150,28 @@ using 100 decision trees and stratified 5-fold cross-validation.
 - Class weighting and hyperparameter optimization will be investigated to improve generalization and failure detection.
 - Cross-validation was performed exclusively on the training dataset.
 
+### Class Weight Investigation
+
+Balanced class weighting was investigated while preserving
+the original Random Forest hyperparameters and cross-validation
+partitions.
+
+| Metric | Unweighted | Balanced |
+|---|---:|---:|
+| Validation accuracy | 98.2125% | 98.0500% |
+| Validation precision | 88.7293% | 72.7971% |
+| Validation recall | 54.2559% | 68.2694% |
+| Validation F1-score | 67.0554% | 70.3143% |
+| Training F1-score | 100.0000% | 99.2688% |
+| F1 standard deviation | 4.7938 pp | 2.1596 pp |
+
+Balanced class weighting improved the mean validation F1-score
+by 3.2589 percentage points and recall by 14.0135 percentage
+points, at the expense of precision.
+
+Both class weighting configurations will be included in
+the subsequent hyperparameter optimization.
+
 ## Technologies Used
 
 - Python 3.12
