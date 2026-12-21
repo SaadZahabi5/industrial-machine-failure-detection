@@ -147,7 +147,7 @@ using 100 decision trees and stratified 5-fold cross-validation.
 
 - High validation accuracy masks relatively low failure detection recall.
 - The training-validation F1-score gap of 32.9446 percentage points indicates substantial overfitting.
-- Class weighting and hyperparameter optimization will be investigated to improve generalization and failure detection.
+- These findings motivated subsequent class weighting and hyperparameter optimization experiments.
 - Cross-validation was performed exclusively on the training dataset.
 
 ### Class Weight Investigation
@@ -169,8 +169,52 @@ Balanced class weighting improved the mean validation F1-score
 by 3.2589 percentage points and recall by 14.0135 percentage
 points, at the expense of precision.
 
-Both class weighting configurations will be included in
-the subsequent hyperparameter optimization.
+### Model Optimization
+
+Hyperparameter optimization was performed using Grid Search
+with stratified 5-fold cross-validation and mean validation
+F1-score as the optimization objective.
+
+The initial search evaluated 36 configurations. An extended
+search subsequently evaluated 15 additional configurations,
+investigating candidate feature counts and custom class weights.
+
+#### Selected Hyperparameters
+
+| Hyperparameter | Selected value |
+|---|---|
+| Number of trees | 50 |
+| Splitting criterion | Gini |
+| Maximum depth | None |
+| Minimum samples per split | 2 |
+| Minimum samples per leaf | 1 |
+| Maximum features | All six features |
+| Bootstrap sampling | Enabled |
+| Class weight | None |
+| Decision threshold | 0.52 |
+| Random state | 42 |
+
+#### Optimization Results
+
+| Optimization stage | Mean validation F1-score |
+|---|---:|
+| Unweighted baseline | 67.0554% |
+| Balanced baseline | 70.3143% |
+| Initial Grid Search | 70.5005% |
+| Extended Grid Search | 76.4022% |
+| Decision threshold optimization | 77.8704% |
+
+The decision threshold was optimized using 91 candidate
+thresholds and out-of-fold probability predictions.
+
+#### Key Findings
+
+- The overall validation F1-score improved by 10.8150 percentage points.
+- Allowing all six candidate features and using unweighted classification produced the best tested Random Forest configuration.
+- Decision threshold optimization provided an additional improvement of 1.4682 percentage points.
+- A substantial training-validation performance gap remains.
+- All optimization experiments were conducted exclusively on the training dataset.
+- Final model performance will be evaluated on the reserved test dataset.
 
 ## Technologies Used
 
@@ -234,9 +278,11 @@ industrial-machine-failure-detection/
 - [x] Unweighted Random Forest baseline
 - [x] Stratified cross-validation
 - [x] Baseline performance and overfitting analysis
-- [ ] Class weight investigation
-- [ ] Hyperparameter optimization
+- [x] Class weight investigation
+- [x] Hyperparameter optimization
+- [x] Decision threshold optimization
 - [ ] Comparative performance evaluation
+- [ ] Feature importance analysis
 - [ ] Comparative results visualization and metrics export
 - [ ] Unit testing
 - [ ] Final documentation
@@ -275,7 +321,7 @@ Evaluate the rule-based classifier:
 python src/comparison.py
 ```
 
-Run the Random Forest baseline and cross-validation:
+Run the Random Forest baseline, cross-validation and model optimization:
 
 ```bash
 python src/machine_learning.py
