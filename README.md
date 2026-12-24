@@ -1,342 +1,160 @@
 # Industrial Machine Failure Detection
 
-A comparative study of rule-based mathematical methods and machine learning for industrial machine failure detection using the AI4I 2020 Predictive Maintenance Dataset.
+How well can a Random Forest detect machine failures from six operating inputs compared with three documented engineering rules? This project compares both approaches on the same 2,000 test observations from the synthetic [AI4I 2020 dataset](https://doi.org/10.24432/C5HS5C).
 
-**Project Status:** In Development
+**The rules detected 57 of 68 failures with no false alarms. The selected Random Forest detected 49 and raised 8 false alarms.** The rules have an advantage here because they reproduce three conditions used to generate the dataset.
 
-## Project Objective
+## Run the project
 
-The objective of this project is to compare two approaches to industrial machine failure detection:
-
-- **Rule-Based Approach:** Detecting machine failures using predefined mathematical equations and engineering thresholds.
-- **Machine Learning Approach:** Learning failure patterns from operating data using a Random Forest classifier.
-
-Both approaches will be evaluated using the same test observations and performance metrics.
-
-## Dataset
-
-The project uses the AI4I 2020 Predictive Maintenance Dataset from the UCI Machine Learning Repository.
-
-- Total observations: 10,000
-- Input features: 6
-- Normal operations: 9,661 (96.61%)
-- Machine failures: 339 (3.39%)
-- Data origin: Synthetic industrial data
-
-### Input Features
-
-| Feature | Unit |
-|---|---|
-| Product type | L / M / H |
-| Air temperature | K |
-| Process temperature | K |
-| Rotational speed | RPM |
-| Torque | Nm |
-| Tool wear | min |
-
-### Failure Mechanisms
-
-| Failure type | Abbreviation | Occurrences |
-|---|---|---:|
-| Tool Wear Failure | TWF | 46 |
-| Heat Dissipation Failure | HDF | 115 |
-| Power Failure | PWF | 95 |
-| Overstrain Failure | OSF | 98 |
-| Random Failure | RNF | 19 |
-
-Multiple failure mechanisms can occur within the same observation.
-
-## Exploratory Data Analysis
-
-The following analyses have been completed:
-
-- Dataset inspection and data quality verification
-- Missing value and duplicate detection
-- Descriptive statistics
-- Class imbalance analysis
-- Failure mechanism distribution
-- Failure label consistency analysis
-- Feature distribution visualization
-- Correlation analysis
-- Scatter plot visualization
-- Mathematical failure rule verification
-
-### Key Findings
-
-- No missing values or duplicate observations were detected.
-- The dataset exhibits significant class imbalance.
-- Air temperature and process temperature have a strong positive correlation of +0.88.
-- Rotational speed and torque have a strong negative correlation of -0.88.
-- 27 inconsistencies were identified between individual failure flags and the overall machine failure label.
-- The original dataset labels were preserved to avoid introducing unsupported assumptions.
-
-### Feature Correlation Matrix
-
-![Feature Correlation Matrix](results/figures/correlation_matrix.png)
-
-### Mathematical Rule Verification
-
-| Failure mechanism | Predicted | Actual | Mismatches |
-|---|---:|---:|---:|
-| Power Failure | 95 | 95 | 0 |
-| Heat Dissipation Failure | 115 | 115 | 0 |
-| Overstrain Failure | 98 | 98 | 0 |
-
-All three deterministic failure rules achieved 100% agreement with their corresponding individual failure flags.
-
-## Data Preprocessing
-
-- Selected six input features and one binary target.
-- Excluded identifiers and individual failure flags to prevent data leakage.
-- Implemented an 80/20 stratified train-test split.
-- Applied ordinal encoding to product types (L=0, M=1, H=2).
-- Preserved original measurements and class distributions.
-- Implemented a reusable preprocessing function for both approaches.
-
-## Rule-Based Failure Detection
-
-The deterministic classifier implements three mathematical failure rules:
-
-- Power Failure (PWF)
-- Heat Dissipation Failure (HDF)
-- Overstrain Failure (OSF)
-
-Individual failure predictions are combined using a logical OR operation to generate binary machine failure predictions.
-
-### Tool Wear Threshold Investigation
-
-An additional approximate Tool Wear Failure (TWF) rule was investigated using statistical analysis and threshold optimization.
-
-- Analyzed conditional failure probabilities using training observations.
-- Evaluated 281 candidate thresholds between 0 and 280 minutes.
-- Used the overall classifier F1-score as the optimization criterion.
-- Baseline training F1-score: 91.8164%.
-- Best training F1-score after optimization: 91.8164%.
-- F1-score improvement: 0.00 percentage points.
-
-No candidate threshold improved the baseline classifier.
-Therefore, the original three-rule classifier was retained.
-
-The approximate TWF implementation is preserved for experimental reproducibility.
-
-#### Observed Failure Probabilities
-
-![Tool Wear Failure Probability](results/figures/tool_wear_probability.png)
-
-#### Threshold Optimization
-
-![Tool Wear Threshold Optimization](results/figures/threshold_optimization.png)
-
-## Machine Learning Baseline
-
-An initial unweighted Random Forest classifier was implemented
-using 100 decision trees and stratified 5-fold cross-validation.
-
-### Baseline Performance
-
-| Metric | Result |
-|---|---:|
-| Mean validation accuracy | 98.2125% |
-| Mean validation precision | 88.7293% |
-| Mean validation recall | 54.2559% |
-| Mean validation F1-score | 67.0554% |
-| Mean training F1-score | 100.0000% |
-| F1 standard deviation | 4.7938 percentage points |
-
-### Key Findings
-
-- High validation accuracy masks relatively low failure detection recall.
-- The training-validation F1-score gap of 32.9446 percentage points indicates substantial overfitting.
-- These findings motivated subsequent class weighting and hyperparameter optimization experiments.
-- Cross-validation was performed exclusively on the training dataset.
-
-### Class Weight Investigation
-
-Balanced class weighting was investigated while preserving
-the original Random Forest hyperparameters and cross-validation
-partitions.
-
-| Metric | Unweighted | Balanced |
-|---|---:|---:|
-| Validation accuracy | 98.2125% | 98.0500% |
-| Validation precision | 88.7293% | 72.7971% |
-| Validation recall | 54.2559% | 68.2694% |
-| Validation F1-score | 67.0554% | 70.3143% |
-| Training F1-score | 100.0000% | 99.2688% |
-| F1 standard deviation | 4.7938 pp | 2.1596 pp |
-
-Balanced class weighting improved the mean validation F1-score
-by 3.2589 percentage points and recall by 14.0135 percentage
-points, at the expense of precision.
-
-### Model Optimization
-
-Hyperparameter optimization was performed using Grid Search
-with stratified 5-fold cross-validation and mean validation
-F1-score as the optimization objective.
-
-The initial search evaluated 36 configurations. An extended
-search subsequently evaluated 15 additional configurations,
-investigating candidate feature counts and custom class weights.
-
-#### Selected Hyperparameters
-
-| Hyperparameter | Selected value |
-|---|---|
-| Number of trees | 50 |
-| Splitting criterion | Gini |
-| Maximum depth | None |
-| Minimum samples per split | 2 |
-| Minimum samples per leaf | 1 |
-| Maximum features | All six features |
-| Bootstrap sampling | Enabled |
-| Class weight | None |
-| Decision threshold | 0.52 |
-| Random state | 42 |
-
-#### Optimization Results
-
-| Optimization stage | Mean validation F1-score |
-|---|---:|
-| Unweighted baseline | 67.0554% |
-| Balanced baseline | 70.3143% |
-| Initial Grid Search | 70.5005% |
-| Extended Grid Search | 76.4022% |
-| Decision threshold optimization | 77.8704% |
-
-The decision threshold was optimized using 91 candidate
-thresholds and out-of-fold probability predictions.
-
-#### Key Findings
-
-- The overall validation F1-score improved by 10.8150 percentage points.
-- Allowing all six candidate features and using unweighted classification produced the best tested Random Forest configuration.
-- Decision threshold optimization provided an additional improvement of 1.4682 percentage points.
-- A substantial training-validation performance gap remains.
-- All optimization experiments were conducted exclusively on the training dataset.
-- Final model performance will be evaluated on the reserved test dataset.
-
-## Technologies Used
-
-- Python 3.12
-- Pandas
-- NumPy
-- Matplotlib
-- Seaborn
-- Scikit-learn
-- Git and GitHub
-
-## Project Structure
-
-```text
-industrial-machine-failure-detection/
-├── data/
-│   └── ai4i2020.csv
-├── src/
-│   ├── analysis.py
-│   ├── preprocessing.py
-│   ├── rule_based.py
-│   ├── machine_learning.py
-│   ├── comparison.py
-│   └── visualization.py
-├── results/
-│   └── figures/
-│       ├── air_vs_process_temperature.png
-│       ├── correlation_matrix.png
-│       ├── feature_distributions.png
-│       ├── rotational_speed_vs_torque.png
-│       ├── threshold_optimization.png
-│       └── tool_wear_probability.png
-├── .gitignore
-├── README.md
-└── requirements.txt
-```
-
-| File | Description |
-|---|---|
-| `analysis.py` | Exploratory data analysis and mathematical rule verification |
-| `preprocessing.py` | Dataset loading, feature selection, encoding and stratified splitting |
-| `rule_based.py` | Mathematical failure detection and threshold optimization |
-| `machine_learning.py` | Random Forest classification and stratified cross-validation |
-| `comparison.py` | Reusable classification performance evaluation functions |
-| `visualization.py` | Reusable figure-saving utilities and automated result exports |
-
-## Project Roadmap
-
-## Project Roadmap
-
-- [x] Problem definition
-- [x] Understanding physical failure mechanisms
-- [x] Exploratory data analysis
-- [x] Mathematical failure rule verification
-- [x] Data preprocessing
-- [x] Rule-based failure detection
-- [x] Reusable performance evaluation functions
-- [x] Project structure organization
-- [x] Automated figure generation and export
-- [x] Reusable visualization utilities
-- [x] Unweighted Random Forest baseline
-- [x] Stratified cross-validation
-- [x] Baseline performance and overfitting analysis
-- [x] Class weight investigation
-- [x] Hyperparameter optimization
-- [x] Decision threshold optimization
-- [ ] Comparative performance evaluation
-- [ ] Feature importance analysis
-- [ ] Comparative results visualization and metrics export
-- [ ] Unit testing
-- [ ] Final documentation
-
-## Installation and Usage
-
-Run the following commands from the repository root.
-
-Install the required dependencies:
+Use Python 3.12 and run these commands from the repository root. The dataset is included at `data/ai4i2020.csv`.
 
 ```bash
-pip install -r requirements.txt
-```
-
-Run the exploratory data analysis:
-
-```bash
-python src/analysis.py
-```
-
-Run the data preprocessing:
-
-```bash
-python src/preprocessing.py
-```
-
-Run the rule-based classifier and threshold optimization:
-
-```bash
-python src/rule_based.py
-```
-
-Evaluate the rule-based classifier:
-
-```bash
+python -m pip install -r requirements.txt
 python src/comparison.py
 ```
 
-Run the Random Forest baseline, cross-validation and model optimization:
+The comparison trains the selected forest once and prints metrics, confusion counts, detection overlap and results by failure mechanism.
+
+To reproduce the model selection experiments, run the longer workflow separately.
 
 ```bash
-python src/machine_learning.py
+python src/model_experiments.py
 ```
 
-## Limitations
+## Test results
 
-The dataset is synthetic and its deterministic failure generation rules are publicly documented. Therefore, the rule-based approach has prior knowledge of the underlying failure conditions.
+Both classifiers predict the binary `Machine failure` label for the current observation. A positive prediction means the classifier flagged a failure. The dataset provides no forecast horizon.
 
-The results of this project should not be interpreted as validation on real industrial machinery.
+| Metric | Rule-based | Selected Random Forest |
+|---|---:|---:|
+| Precision | 100.00% | 85.96% |
+| Recall | 83.82% | 72.06% |
+| **F1-score** | **91.20%** | **78.40%** |
+| Specificity | 100.00% | 99.59% |
+| Accuracy | 99.45% | 98.65% |
+| True positives | 57 | 49 |
+| False positives | 0 | 8 |
+| False negatives | 11 | 19 |
+| True negatives | 1,932 | 1,924 |
 
-## Dataset Reference
+A classifier that always predicted normal operation would achieve 96.60% test accuracy while missing every failure. F1 summarizes the trade-off between catching failures and avoiding false alarms.
 
-AI4I 2020 Predictive Maintenance Dataset (2020). UCI Machine Learning Repository.
+### Which failures did the models miss?
 
-- Dataset: https://archive.ics.uci.edu/dataset/601/ai4i
-- DOI: https://doi.org/10.24432/C5HS5C
-- Dataset License: CC BY 4.0
+Both models caught 49 failures. The rules caught 8 more, and the forest caught none that the rules missed. Of the 11 failures both missed, 9 carried only the tool wear flag and 2 had no mechanism flag.
+
+| Mechanism | Failed test rows | Rules detected | Forest detected |
+|---|---:|---:|---:|
+| Tool wear (TWF) | 10 | 1 | 1 |
+| Heat dissipation (HDF) | 29 | 29 | 25 |
+| Power (PWF) | 13 | 13 | 12 |
+| Overstrain (OSF) | 16 | 16 | 13 |
+| Random (RNF) | 0 | 0 | 0 |
+
+These counts group binary predictions by the recorded flags. A row can carry several flags. The detected TWF row also triggered a deterministic rule. No failed test row carried the RNF flag, so RNF recall cannot be estimated.
+
+## Data and preprocessing
+
+The dataset contains 10,000 observations, including 339 failures (3.39%). A stratified 80/20 split with seed 42 assigned 271 failures to training and 68 to testing.
+
+- Both approaches use product type, air and process temperatures (K), rotational speed (rpm), torque (Nm) and tool wear (min).
+- The rules use the original product types. The forest encodes L, M and H as 0, 1 and 2. It receives no calculated power, temperature difference or wear-load features.
+- The inputs exclude both identifiers and all five failure flags. The flags support rule verification and error analysis.
+- No missing values or duplicate rows were found, including after removing identifiers.
+- The overall label disagreed with the flags on 27 rows. Eighteen had only RNF flagged despite a negative label, and nine had a positive label with no flags. The original labels were retained.
+
+Air and process temperatures were positively correlated (+0.88). Rotational speed and torque were negatively correlated (−0.88).
+
+<details>
+<summary>Feature correlation matrix</summary>
+
+![Correlation matrix for the five numerical inputs](results/figures/correlation_matrix.png)
+
+</details>
+
+## Rule-based detection
+
+The classifier flags a failure when any condition below holds. Each rule matched its corresponding flag on all 10,000 rows.
+
+| Rule | Failure condition | Flagged rows |
+|---|---|---:|
+| Power | Torque × 2π × rpm / 60 falls below 3,500 W or exceeds 9,000 W | 95 |
+| Heat dissipation | Process temperature minus air temperature is below 8.6 K and speed is below 1,380 rpm | 115 |
+| Overstrain | Tool wear × torque exceeds 11,000 for L, 12,000 for M or 13,000 for H | 98 |
+
+The dataset also contains 46 TWF flags and 19 RNF flags. Adding a wear-only rule at each integer threshold from 0 to 280 minutes failed to improve the overall classifier's training F1 of 91.8164%. The final classifier retains the three deterministic rules.
+
+<details>
+<summary>Tool wear probabilities and threshold experiment</summary>
+
+![Observed failure rates by tool wear interval](results/figures/tool_wear_probability.png)
+
+![Training F1 across candidate tool wear thresholds](results/figures/threshold_optimization.png)
+
+</details>
+
+## Random Forest development
+
+The experiments used stratified five-fold cross-validation on the 8,000 training rows. Each score is the mean validation F1 across folds.
+
+| Experiment | Validation F1 |
+|---|---:|
+| Unweighted baseline, 100 trees | 67.0554% |
+| Balanced class weights, 100 trees | 70.3143% |
+| Initial grid search, 36 configurations | 70.5005% |
+| Extended grid search, 15 configurations | 76.4022% |
+| Unrestricted forest after threshold selection | **77.8704%** |
+| Regularized forest selected for comparison | **77.4553%** |
+
+Balancing the baseline raised recall from 54.26% to 68.27% while precision fell from 88.73% to 72.80%. The extended search favored equal class weights and all six candidate features at each split.
+
+The threshold experiment evaluated 91 cutoffs using out-of-fold probabilities from the unrestricted forest. Both forests use the same decision rule, `P(failure) > 0.52`. They share 50 trees, Gini impurity, bootstrap sampling, a minimum split size of 2 and seed 42.
+
+### Why select the simpler forest?
+
+The regularization search tested 16 combinations of maximum depth and minimum leaf size at the fixed cutoff.
+
+| Measure | Unrestricted | Selected |
+|---|---:|---:|
+| Maximum depth setting | Unlimited | 15 |
+| Minimum samples per leaf | 1 | 2 |
+| Mean training F1 | 99.7220% | 92.1406% |
+| Mean validation F1 | 77.8704% | 77.4553% |
+| Training–validation gap | 21.8516 pp | 14.6853 pp |
+| Mean fitted tree depth | 16.64 | 14.64 |
+| Total fitted nodes | 10,590 | 8,942 |
+| Test F1 | 78.0488% | 78.4000% |
+
+Applying **Occam’s razor**, we accepted about 0.42 percentage points less validation F1 for 15.56% fewer nodes. The smaller gap alone does not establish better generalization. On the test split, the selected forest caught one additional failure overall and raised one additional false alarm.
+
+The unrestricted forest's learning curve rose from 54.44% to 75.96% validation F1 as training subsets grew from 1,280 to 6,400 rows per fold. Torque ranked first in impurity-based importance for both forests (37.42% unrestricted, 38.99% selected).
+
+## Project structure
+
+| Path | Purpose |
+|---|---|
+| `src/analysis.py` | Explore the dataset, verify rules and generate figures |
+| `src/preprocessing.py` | Load, split and encode observations |
+| `src/rule_based.py` | Apply the rules and investigate wear thresholds |
+| `src/machine_learning.py` | Build, train and predict with either forest |
+| `src/model_experiments.py` | Reproduce the six development stages and compare forest complexity |
+| `src/comparison.py` | Compare the rules with the selected forest |
+| `src/terminal.py` | Format terminal headings and tables |
+| `src/visualization.py` | Save figures to `results/figures/` |
+
+Run `python src/analysis.py`, `python src/preprocessing.py` or `python src/rule_based.py` to inspect those stages separately.
+
+## Limitations and next steps
+
+The results describe a synthetic dataset. The test split had already been inspected before the final regularization investigation. Tuning used training folds, but a fresh dataset would be needed for independent confirmation.
+
+- [x] Explore the data, export exploratory figures and verify the rules
+- [x] Reproduce model selection and compare both approaches on the same test rows
+- [ ] Add comparative figures and CSV exports
+- [ ] Add unit tests and finalize documentation
+
+Future work could evaluate physics-based features, Gradient Boosting and real machine observations.
+
+## Dataset credit
+
+[AI4I 2020 Predictive Maintenance Dataset](https://archive.ics.uci.edu/dataset/601/ai4i), UCI Machine Learning Repository (2020). [DOI 10.24432/C5HS5C](https://doi.org/10.24432/C5HS5C) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
